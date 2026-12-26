@@ -65,6 +65,50 @@
   .prog { height:2.6cqw; border:max(1.5px,.2cqw) solid var(--line); border-radius:99px; background:#fff; overflow:hidden; }
   .prog i { display:block; height:100%; width:0; background:linear-gradient(90deg,#ff8fb0,var(--accent)); transition:width .2s; }
   .count { font-size:max(17px,4.4cqw); font-weight:700; margin:.8cqw 0 0; text-align:right; }
+  #prac .tabs { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:1.6cqw; }
+  #prac .tab { padding:0 1cqw; font-size:max(13px,4.2cqw); white-space:nowrap; }
+  .tab.ex { border-color:#c2642b; background:linear-gradient(#fffaf0,#ffe9c7); box-shadow:0 .4cqw 0 #efbd7a; }
+  dialog { width:min(96vw,980px); max-height:90vh; padding:0; border:2px solid var(--line); border-radius:20px; background:linear-gradient(#fffafa,#fff0f4); color:var(--ink); box-shadow:0 10px 40px rgba(140,29,63,.35); }
+  dialog::backdrop { background:rgba(74,27,27,.5); }
+  .dlg { padding:12px; }
+  .dhead { display:flex; align-items:center; justify-content:space-between; gap:10px; margin-bottom:14px; }
+  .dhead h3 { margin:0; font-size:21px; }
+  .x, .pick, .dbtn { font:inherit; color:var(--ink); cursor:pointer; border:2px solid var(--line); background:#fff; }
+  .x { flex:none; width:40px; height:40px; border-radius:50%; font-size:18px; }
+  .pick { display:block; width:100%; text-align:left; padding:14px 18px; margin-bottom:10px; border-radius:16px; font-size:18px; box-shadow:0 3px 0 var(--pk); }
+  .note { margin:0 0 12px; font-weight:500; }
+  body:has(dialog[open]) { overflow:hidden; }
+  dialog.full { width:100vw; max-width:100vw; height:100vh; height:100dvh; max-height:100vh; max-height:100dvh; margin:0; border:0; border-radius:0; }
+  dialog.full .dlg { display:flex; flex-direction:column; min-height:100%; max-width:1400px; margin:0 auto; padding:0 20px; }
+  dialog.full .dhead { position:sticky; top:0; z-index:2; margin:0; padding:14px 0; background:#fffafa; border-bottom:2px solid var(--pk); }
+  dialog.full .dhead h3 { font-size:28px; }
+  dialog.full .x { width:52px; height:52px; font-size:24px; }
+  dialog.full #exbody { flex:1; display:flex; flex-direction:column; }
+  dialog.full .note { margin:16px 0; font-size:20px; }
+  dialog.full .vlist { grid-template-columns:repeat(auto-fill,minmax(270px,1fr)); gap:14px; }
+  dialog.full .vrow { padding:14px 16px; border-radius:18px; align-content:center; }
+  dialog.full .vword { font-size:24px; }
+  dialog.full .vrow select { font-size:24px; min-width:76px; padding:8px 10px; border-radius:12px; }
+  dialog.full .vrow small { font-size:16px; }
+  dialog.full .dfoot { margin:auto -20px 0; padding:14px 20px; justify-content:center; }
+  dialog.full .vlist { margin-bottom:16px; }
+  dialog.full .dbtn { font-size:20px; padding:12px 26px; }
+  .vlist { display:grid; grid-template-columns:repeat(auto-fill,minmax(165px,1fr)); gap:8px; }
+  .vrow { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:4px; padding:6px 8px; border:2px solid var(--pk); border-radius:12px; background:#fff; }
+  .vword { font-size:16px; font-weight:700; }
+  .vrow select { font:inherit; font-size:16px; padding:2px 4px; margin-left:auto; color:var(--ink); border:2px solid var(--line); border-radius:8px; background:#fff; }
+  .vrow small { flex-basis:100%; font-size:12px; font-weight:600; }
+  .vrow small:empty { display:none; }
+  .vrow.ok { background:#dcf5df; border-color:#2e8b45; }
+  .vrow.no { background:#ffd9d9; border-color:#c62828; }
+  .dfoot { position:sticky; bottom:0; display:flex; flex-wrap:wrap; gap:8px; margin:14px -12px -12px; padding:10px 12px; align-items:center; background:#fff0f4; border-top:2px solid var(--pk); }
+  .dbtn { padding:9px 18px; border-radius:99px; font-weight:700; }
+  .dbtn.main { background:linear-gradient(#ff6a96,#e51f58); border-color:#c2255c; color:#fff; }
+  @media (max-width:500px) {
+    dialog.full .dlg { padding:0 12px; } dialog.full .dhead h3 { font-size:20px; } dialog.full .note { font-size:16px; }
+    dialog.full .vlist { grid-template-columns:minmax(0,1fr); gap:10px; }
+    dialog.full .dfoot { margin:auto -12px 0; padding:10px 12px; gap:6px; } dialog.full .dbtn { font-size:16px; padding:10px 14px; }
+  }
   #petals { position:fixed; inset:0; width:100%; height:100%; pointer-events:none; z-index:50; }
 </style>
 </head>
@@ -93,6 +137,7 @@
     <div class="tabs">
       <button class="tab" id="tabS" type="button">ประโยค</button>
       <button class="tab" id="tabV" type="button">คำศัพท์</button>
+      <button class="tab ex" id="tabX" type="button" aria-haspopup="dialog">📝 แบบฝึกหัด</button>
     </div>
     <div class="opts">
       <label>โจทย์ <select id="mode"><option value="ja">ภาษาญี่ปุ่น → ไทย</option><option value="th">ภาษาไทย → ญี่ปุ่น</option></select></label>
@@ -110,6 +155,13 @@
   </section>
 
 </main>
+
+<dialog id="exdlg" aria-labelledby="extitle">
+  <div class="dlg">
+    <div class="dhead"><h3 id="extitle"></h3><button class="x" id="exclose" type="button" aria-label="ปิด">✕</button></div>
+    <div id="exbody"></div>
+  </div>
+</dialog>
 
 <script>
 // ข้อมูลฝึกแยกตามบท  เพิ่มประโยคได้โดยเติม ["ญี่ปุ่น","ไทย"] ต่อท้ายบทนั้น
@@ -277,11 +329,134 @@ $("ans").onclick = () => { if (!shown) setShown(true); };
 $("next").onclick = () => move(1);
 $("prev").onclick = () => move(-1);
 document.addEventListener("keydown", e => {
-  if (["SELECT", "INPUT"].includes(e.target.tagName)) return;
+  if ($("exdlg").open || ["SELECT", "INPUT"].includes(e.target.tagName)) return;
   if (e.key === "ArrowRight") move(1);
   else if (e.key === "ArrowLeft") move(-1);
   else if (e.key === " " && e.target.tagName !== "BUTTON") { e.preventDefault(); setShown(!shown); }
 });
+
+// ---------- แบบฝึกหัด ----------
+// กริยาแต่ละคำใส่แบบ ["คำกริยา", "ความหมาย", เลขกลุ่ม 1-3]  เช่น ["ตัวอย่างます", "ความหมาย", 1]
+const EXERCISES = {
+  "14.2": [
+    { title: "แบบฝึกจัดกริยาเข้ากลุ่ม 3 กลุ่ม", verbs: [
+      ["おきます", "ตื่นนอน", 2],
+      ["ねます", "นอน", 2],
+      ["はたらきます", "ทำงาน", 1],
+      ["べんきょうします", "เรียน", 3],
+      ["おわります", "จบ,เสร็จ", 1],
+      ["やすみます", "พัก,หยุด", 1],
+      ["いきます", "ไป", 1],
+      ["きます", "มา", 3],
+      ["かえります", "กลับ", 1],
+      ["たべます", "กิน", 2],
+      ["ききます", "ฟัง,ถาม", 1],
+      ["のみます", "ดื่ม", 1],
+      ["すいます", "สูบ", 1],
+      ["かいます", "ซื้อ", 1],
+      ["よみます", "อ่าน", 1],
+      ["かきます", "เขียน,วาด", 1],
+      ["みます", "ดู", 2],
+      ["とります", "ถ่าย(รูป)", 1],
+      ["します", "ทำ", 3],
+      ["あいます", "พบ", 1],
+      ["きります", "ตัด", 1],
+      ["おくります", "ส่ง", 1],
+      ["あげます", "ให้", 2],
+      ["もらいます", "ได้รับ", 1],
+      ["かします", "ให้ยืม", 1],
+      ["おしえます", "สอน,บอก", 2],
+      ["ならいます", "เรียนรู้", 1],
+      ["かけます", "โทร(ศัพท์)", 2],
+      ["わかります", "เข้าใจ", 1],
+      ["あります", "มี(สิ่งของ)", 1],
+      ["います", "อยู่,มี(คน/สัตว์)", 2],
+      ["かかります", "ใช้(เวลา/เงิน)", 1],
+      ["あそびます", "เล่น", 1],
+      ["およぎます", "ว่ายน้ำ", 1],
+      ["むかえます", "ไปรับ", 2],
+      ["つかれます", "เหนื่อย", 2],
+      ["だします", "ส่ง,เอาออก", 1],
+      ["はいります", "เข้า", 1],
+      ["でます", "ออก", 2],
+      ["けっこんします", "แต่งงาน", 3],
+      ["かいものします", "ซื้อของ", 3],
+      ["しょくじします", "รับประทานอาหาร", 3],
+      ["さんぽします", "เดินเล่น", 3],
+      ["つけます", "เปิด(ไฟ)", 2],
+      ["けします", "ปิด(ไฟ)", 1],
+      ["あけます", "เปิด(ประตู)", 2],
+      ["しめます", "ปิด(ประตู)", 2],
+      ["いそぎます", "รีบ", 1],
+      ["まちます", "รอ", 1],
+      ["とめます", "หยุด,จอด", 2],
+      ["まがります", "เลี้ยว", 1],
+      ["もちます", "ถือ", 1],
+      ["とります", "หยิบ", 1],
+      ["てつだいます", "ช่วย", 1],
+      ["よびます", "เรียก", 1],
+      ["はなします", "พูด,คุย", 1],
+      ["みせます", "ให้ดู", 2],
+      ["はじめます", "เริ่ม", 2],
+      ["ふります", "(ฝน)ตก", 1],
+      ["コピーします", "ถ่ายเอกสาร", 3],
+    ] },
+  ],
+};
+function mk(tag, cls, text) {
+  const el = document.createElement(tag);
+  if (cls) el.className = cls;
+  if (text) el.textContent = text;
+  return el;
+}
+function button(cls, text, onclick) {
+  const b = mk("button", cls, text);
+  b.type = "button"; b.onclick = onclick;
+  return b;
+}
+function exMenu() {
+  $("exdlg").classList.remove("full");
+  const list = EXERCISES[lesson] || [], body = $("exbody");
+  $("extitle").textContent = `แบบฝึกหัด บทที่ ${lesson}`;
+  body.innerHTML = "";
+  if (!list.length) body.appendChild(mk("p", "note", "ยังไม่มีแบบฝึกหัดในบทนี้"));
+  list.forEach((ex, i) => body.appendChild(button("pick", `แบบฝึก ${i + 1}. ${ex.title}`, () => exGroup(ex, i))));
+}
+function exGroup(ex, i) {
+  $("exdlg").classList.add("full");
+  $("exdlg").scrollTop = 0;
+  const body = $("exbody");
+  $("extitle").textContent = `แบบฝึก ${i + 1}. ${ex.title}`;
+  body.innerHTML = "";
+  const list = mk("div", "vlist"), foot = mk("div", "dfoot"), score = mk("b");
+  score.setAttribute("aria-live", "polite");
+  const rows = ex.verbs.map(([word, meaning, answer]) => {
+    const row = mk("div", "vrow"), name = mk("span", "vword", word), sel = mk("select"), res = mk("small");
+    sel.setAttribute("aria-label", `กลุ่มของ ${word}`);
+    ["–", "1", "2", "3"].forEach((t, k) => sel.add(new Option(t, k || "")));
+    sel.onchange = () => { row.className = "vrow"; res.textContent = ""; score.textContent = ""; };
+    row.append(name, sel, res);
+    list.appendChild(row);
+    return { row, sel, res, meaning, answer };
+  });
+  foot.append(
+    button("dbtn", "◀ เลือกแบบฝึก", exMenu),
+    button("dbtn main", "เฉลย", () => {
+      let right = 0;
+      rows.forEach(({ row, sel, res, meaning, answer }) => {
+        const ok = Number(sel.value) === answer;
+        if (ok) right++;
+        row.className = "vrow " + (ok ? "ok" : "no");
+        res.textContent = `${ok ? "✓ ถูก" : (sel.value ? "✗ ผิด" : "ยังไม่ได้เลือก") + " · เฉลย กลุ่ม " + answer} · ${meaning}`;
+      });
+      score.textContent = `ถูก ${right}/${rows.length} คำ`;
+    }),
+    button("dbtn", "เริ่มใหม่", () => { exGroup(ex, i); $("exdlg").scrollTop = 0; }),
+    score);
+  body.append(mk("p", "note", "เลือกกลุ่ม 1, 2 หรือ 3 หลังกริยาแต่ละคำ แล้วกด “เฉลย”"), list, foot);
+}
+$("tabX").onclick = () => { exMenu(); $("exdlg").showModal(); };
+$("exclose").onclick = () => $("exdlg").close();
 
 function render() { renderLessons(); renderPanel(); build(); }
 
